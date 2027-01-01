@@ -1,0 +1,8 @@
+body{margin:0;background:#050a24;color:#e8efff;font:17px/1.6 system-ui,sans-serif}
+header{background:linear-gradient(90deg,#1240ff,#00b7ff);padding:28px 20px}
+header h1,header p,main{max-width:720px;margin:0 auto}
+header h1{font-size:30px;line-height:1.2}
+main{padding:12px 20px 48px}
+h2{font-size:21px;margin:32px 0 6px;color:#fff}
+a{color:#4fdcff}
+li{margin:6px 0}
