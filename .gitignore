@@ -1,0 +1,16 @@
+# Datos reales de alumnos (nombres, fechas de nacimiento, teléfonos): NUNCA al repositorio.
+*.xlsx
+*.xls
+*.csv
+*.ods
+
+# Fotos de alumnos, si alguna vez se descargan
+fotos/
+*.jpg
+*.jpeg
+
+# Varios
+node_modules/
+.DS_Store
+Thumbs.db
+~$*

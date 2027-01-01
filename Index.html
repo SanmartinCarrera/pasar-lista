@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pasar lista</title>
+<meta name="theme-color" content="#1240ff">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  /* Tema "Azul eléctrico" */
+  :root {
+    --bg: #070c26; --card: #0f1a45; --ink: #eaf2ff; --muted: #8397cf; --line: #1d2c6b;
+    --hdr: linear-gradient(90deg, #1240ff, #00b7ff);
+    --accent: #00e0ff; --blue: #1f6bff;
+    --yes: #00f0a8; --yes-ink: #00261a; --no: #ff2d75; --no-ink: #fff;
+    --ring: #26357a; --hole: #16224f;
+    --head: 'Space Grotesk', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100dvh; display: flex; flex-direction: column;
+    background: radial-gradient(120% 50% at 50% 0%, #12205e 0%, var(--bg) 60%) fixed, var(--bg); }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--hdr);
+    color: #fff; box-shadow: 0 4px 24px rgba(0, 140, 255, .35); position: sticky; top: 0; z-index: 5; }
+  header .logo { width: 40px; height: 35px; border-radius: 8px; flex: none; }
+  header .ttl { flex: 1; min-width: 0; }
+  header h1 { margin: 0; font-family: var(--head); font-size: 21px; font-weight: 700; line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header small { display: block; font-size: 12.5px; font-weight: 600; opacity: .88; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .back { color: #fff; font-size: 30px; line-height: 1; padding: 0 4px 4px 0; }
+  #sync { font-size: 12px; font-weight: 700; opacity: .9; white-space: nowrap; }
+  main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; }
+  section { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .hidden { display: none !important; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:disabled { opacity: .35; }
+  .link { color: var(--accent); padding: 8px 10px; font-size: 15px; font-weight: 700; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .msg { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--no); color: #ff8fb3;
+    background: rgba(255, 45, 117, .08); margin-bottom: 12px; }
+
+  /* Grupos y días */
+  .hello { font-family: var(--head); font-size: 28px; font-weight: 700; margin: 2px 0 2px; }
+  .hello small { display: block; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .card { width: 100%; text-align: left; background: var(--card); border-radius: 18px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 0 0 1px var(--line) inset; }
+  .card b { font-family: var(--head); font-size: 21px; display: block; }
+  .card small { color: var(--muted); font-size: 13.5px; }
+  .card .go { margin-left: auto; font-size: 26px; color: var(--muted); }
+  .card.today { box-shadow: 0 0 0 2px var(--accent) inset, 0 0 22px rgba(0, 224, 255, .35); }
+  .chip { display: inline-block; background: var(--accent); color: #001a24; font-weight: 800; font-size: 12px;
+    border-radius: 999px; padding: 3px 10px; margin-top: 5px; }
+  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+  .days button { background: var(--card); box-shadow: 0 0 0 1px var(--line) inset; border-radius: 14px;
+    padding: 14px 0; font-size: 18px; font-family: var(--head); font-weight: 700; }
+
+  /* Avatar con aro del cinturón */
+  .avatar { position: relative; border-radius: 50%; padding: var(--rw, 6px); flex: none;
+    background: var(--ring); width: var(--sz); height: var(--sz); }
+  .kid .avatar { box-shadow: 0 0 34px rgba(0, 200, 255, .5); }
+  .avatar .in { width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #2a47c9, var(--hole) 75%);
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    border: 3px solid var(--bg); color: #b9c8ff; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar .ini { font-family: var(--head); font-weight: 700; font-size: calc(var(--sz) * .26); line-height: 1; }
+  .avatar .hint { font-size: 13px; margin-top: 6px; color: var(--muted); }
+  .avatar .cam { position: absolute; right: 4%; bottom: 4%; width: 22%; height: 22%; border-radius: 50%;
+    background: var(--card); box-shadow: 0 0 0 1px var(--line) inset; color: var(--ink);
+    display: flex; align-items: center; justify-content: center; }
+  .avatar .cam svg { width: 55%; height: 55%; }
+  .avatar.busy::after { content: ''; position: absolute; inset: 0; border-radius: 50%;
+    border: 4px solid transparent; border-top-color: var(--accent); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Pasar lista */
+  .top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .bar { height: 8px; background: #16224f; border-radius: 5px; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--accent));
+    border-radius: 5px; transition: width .2s; }
+  .kid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .kid .avatar { --sz: min(64vw, 280px, 40dvh); --rw: 9px; }
+  .kid .first { font-family: var(--head); font-size: clamp(32px, 9vw, 44px); font-weight: 700; line-height: 1.05; text-align: center; }
+  .kid .last { font-size: 17px; color: var(--muted); text-align: center; margin-top: -6px; }
+  .round-btns { display: flex; justify-content: center; gap: min(14vw, 64px); padding: 6px 0 4px; }
+  .rb { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .rb span { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: transform .08s; }
+  .rb:active span { transform: scale(.93); }
+  .rb svg { width: 46px; height: 46px; }
+  .rb.no span { background: var(--no); color: var(--no-ink); box-shadow: 0 0 26px rgba(255, 45, 117, .6); }
+  .rb.yes span { background: var(--yes); color: var(--yes-ink); box-shadow: 0 0 26px rgba(0, 240, 168, .6); }
+
+  /* Resumen */
+  .big { font-family: var(--head); font-size: 60px; font-weight: 700; text-align: center; margin: 8px 0 0; line-height: 1;
+    background: linear-gradient(90deg, #4d8dff, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .list { background: var(--card); box-shadow: 0 0 0 1px var(--line) inset; border-radius: 18px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .avatar { --sz: 48px; --rw: 3px; }
+  .row .avatar .cam, .row .avatar .hint { display: none; }
+  .row .nm { flex: 1; min-width: 0; font-weight: 700; }
+  .row .nm small { display: block; color: var(--muted); font-weight: 400; }
+  .pill { background: var(--blue); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .pill.off { background: #16224f; color: var(--muted); }
+  .primary { background: linear-gradient(90deg, var(--blue), #00c8ff); color: #fff; border-radius: 16px; padding: 16px;
+    font-size: 17px; font-weight: 800; box-shadow: 0 0 22px rgba(0, 160, 255, .35); }
+  details summary { cursor: pointer; color: var(--muted); padding: 6px 2px; }
+</style>
+</head>
+<body>
+<header>
+  <button id="backBtn" class="back hidden" onclick="goHome()" aria-label="Volver a grupos">‹</button>
+  <img class="logo" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMTUgMTA4IDk0Jz48cmVjdCB5PScxNScgd2lkdGg9JzEwOCcgaGVpZ2h0PSc5NCcgZmlsbD0nI2VhZjFmZicvPjxwYXRoIGQ9J00xNCw0N0w5NCw0N0w5NCw1OUwxNCw1OVonIGZpbGw9JyMxNDFBMkUnIHN0cm9rZT0nbm9uZScgc3Ryb2tlLXdpZHRoPScwJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48cGF0aCBkPSdNMTQsNDkuNUw5NCw0OS41TTE0LDU2LjVMOTQsNTYuNScgZmlsbD0nbm9uZScgc3Ryb2tlPScjMkEzMzUyJyBzdHJva2Utd2lkdGg9JzAuOCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTQ2LDYwTDM2LDg0TDQ1LDg2TDUzLDYzWicgZmlsbD0nIzE0MUEyRScgc3Ryb2tlPSdub25lJyBzdHJva2Utd2lkdGg9JzAnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCcvPjxwYXRoIGQ9J002Miw2MEw3Miw4NEw2Myw4Nkw1NSw2M1onIGZpbGw9JyMwRTEzMjInIHN0cm9rZT0nbm9uZScgc3Ryb2tlLXdpZHRoPScwJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48cGF0aCBkPSdNNDMsNDFMNjUsNDFRNjksNDEgNjksNDVMNjksNjNRNjksNjcgNjUsNjdMNDMsNjdRMzksNjcgMzksNjNMMzksNDVRMzksNDEgNDMsNDFaJyBmaWxsPScjMUUyNjQwJyBzdHJva2U9J25vbmUnIHN0cm9rZS13aWR0aD0nMCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTQ1LjUsNTQuNUw1MS41LDYwLjVMNjMsNDcuNScgZmlsbD0nbm9uZScgc3Ryb2tlPScjMDBGMEE4JyBzdHJva2Utd2lkdGg9JzQuMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PC9zdmc+">
+  <div class="ttl"><h1 id="title">Pasar lista</h1><small id="subtitle"></small></div>
+  <span id="sync"></span>
+</header>
+
+<main>
+  <div id="error" class="msg hidden"></div>
+
+  <section id="vGroups" class="hidden">
+    <div class="hello">¡Hola!<small id="todayTxt"></small></div>
+    <div id="groupList" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <section id="vDays" class="hidden">
+    <p class="muted" id="daysTitle" style="margin:0"></p>
+    <div class="days" id="dayList"></div>
+  </section>
+
+  <section id="vAsk" class="hidden">
+    <div class="top"><span id="roundLbl"></span><span id="counter"></span></div>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="kid">
+      <div id="askAvatar"></div>
+      <div>
+        <div class="first" id="kidFirst"></div>
+        <div class="last" id="kidLast"></div>
+      </div>
+    </div>
+    <div class="round-btns">
+      <button class="rb no" onclick="answer(false)" aria-label="No está">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>No está
+      </button>
+      <button class="rb yes" onclick="answer(true)" aria-label="Está">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Está
+      </button>
+    </div>
+    <button class="link" id="undoBtn" onclick="undo()">↶ Deshacer el anterior</button>
+  </section>
+
+  <section id="vDone" class="hidden">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <p class="big" style="font-size:30px">¿Has acabado?</p>
+      <p class="center muted" id="doneSub"></p>
+    </div>
+    <div class="round-btns">
+      <button class="rb no" onclick="anotherRound()">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>No, repasar
+      </button>
+      <button class="rb yes" onclick="showSummary()">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Sí
+      </button>
+    </div>
+    <button class="link" onclick="undo()">↶ Deshacer el anterior</button>
+  </section>
+
+  <section id="vSummary" class="hidden">
+    <p class="big" id="sumBig"></p>
+    <p class="center muted" id="sumSub" style="margin:0"></p>
+    <div class="list" id="absentList"></div>
+    <button class="primary" id="againBtn" onclick="anotherRound()">Repasar los que faltan</button>
+    <details id="othersBox">
+      <summary id="othersTitle"></summary>
+      <div class="list" id="othersList" style="margin-top:8px"></div>
+    </details>
+  </section>
+
+  <p id="loading" class="center muted" style="margin:auto">Cargando…</p>
+</main>
+
+<input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+
+<script>
+// ───────── Servidor: Apps Script real, o simulado si se abre el archivo fuera de Google ─────────
+const server = (typeof google !== 'undefined' && google.script)
+  ? (fn, ...a) => new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a))
+  : mockServer();
+
+// ───────── Estado ─────────
+let groups = [];
+let S = null;          // sesión: {groupId, group, sheet, day:{col,label,isToday}, students:[...]}
+let queue = [], pos = 0, round = 1, history = [];
+let pending = 0;
+let photoFor = null;   // índice del niño al que se le está haciendo foto
+
+const $ = id => document.getElementById(id);
+const VIEWS = ['vGroups', 'vDays', 'vAsk', 'vDone', 'vSummary', 'loading'];
+function show(v) {
+  VIEWS.forEach(x => $(x).classList.toggle('hidden', x !== v));
+  $('backBtn').classList.toggle('hidden', v === 'vGroups' || v === 'loading');
+  window.scrollTo(0, 0);
+}
+function setTitle(t, sub) { $('title').textContent = t; $('subtitle').textContent = sub || ''; }
+function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+const DAY_NAMES = { L: 'Lunes', M: 'Martes', X: 'Miércoles', J: 'Jueves', V: 'Viernes', S: 'Sábado', D: 'Domingo' };
+/** "V 20" → "Viernes 20" */
+function dayName(label) { const m = /^([LMXJVSD])\s*(\d+)/.exec(label); return m ? DAY_NAMES[m[1]] + ' ' + m[2] : label; }
+function fail(e) { $('error').textContent = '⚠ ' + (e && e.message || e); $('error').classList.remove('hidden'); }
+function okay() { $('error').classList.add('hidden'); }
+function sync() { $('sync').textContent = pending ? 'Guardando…' : (S && S.day ? '✓ Guardado' : ''); }
+
+// ───────── Caché local de fotos (para no descargarlas cada vez) ─────────
+const cache = {
+  get(k) { try { return JSON.parse(localStorage.getItem('ph:' + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('ph:' + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+// ───────── Grupos y días ─────────
+async function init() {
+  show('loading');
+  try { groups = await server('getGroups'); renderGroups(); }
+  catch (e) { fail(e); }
+}
+
+function renderGroups() {
+  S = null; sync();
+  setTitle('Pasar lista', 'Elige un grupo');
+  $('todayTxt').textContent = cap(new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const list = $('groupList'); list.innerHTML = '';
+  groups.forEach(g => {
+    const b = document.createElement('button');
+    b.className = 'card' + (g.today ? ' today' : '');
+    b.innerHTML = '<div><b></b>' + (g.today ? '<span class="chip"></span>' : '<small></small>') + '</div><span class="go">›</span>';
+    b.querySelector('b').textContent = g.name;
+    if (g.today) b.querySelector('.chip').textContent = 'HOY · ' + g.today;
+    else b.querySelector('small').textContent = g.error ? '⚠ ' + g.error : 'Hoy no hay clase · elegir día';
+    b.disabled = !!g.error;
+    b.onclick = () => g.today ? openSession(g.id) : openDays(g.id);
+    list.appendChild(b);
+    if (g.today) {
+      const other = document.createElement('button');
+      other.className = 'link'; other.style.cssText = 'align-self:flex-end;margin-top:-10px;font-size:14px';
+      other.textContent = 'otro día de ' + g.month.toLowerCase();
+      other.onclick = () => openDays(g.id);
+      list.appendChild(other);
+    }
+  });
+  show('vGroups');
+}
+
+async function openDays(groupId) {
+  okay(); show('loading');
+  try {
+    const days = await server('getDays', groupId);
+    const g = groups[groupId];
+    setTitle(g.name, '¿Qué día?');
+    $('daysTitle').textContent = '¿Qué día? (' + g.month.toLowerCase() + ')';
+    const list = $('dayList'); list.innerHTML = '';
+    days.forEach(d => {
+      const b = document.createElement('button');
+      b.textContent = d.label;
+      b.onclick = () => openSession(groupId, d.col);
+      list.appendChild(b);
+    });
+    show('vDays');
+  } catch (e) { fail(e); renderGroups(); }
+}
+
+async function openSession(groupId, col) {
+  okay(); show('loading');
+  try {
+    S = await server('getSession', groupId, col || null);
+    if (!S.day) return openDays(groupId);
+    setTitle(S.group, dayName(S.day.label) + (S.day.isToday ? ' · hoy' : ''));
+    history = []; round = 1; sync();
+    if (S.photoWarning) fail(S.photoWarning + ' (puedes pasar lista igual, sin fotos)');
+    loadPhotos();
+    queue = toAsk();
+    if (!queue.length) return showSummary();
+    pos = 0; renderAsk();
+  } catch (e) { fail(e); renderGroups(); }
+}
+
+function goHome() { renderGroups(); }
+
+// ───────── Pasar lista ─────────
+/** Índices de niños a los que toca preguntar: les toca hoy y no están marcados. */
+function toAsk() {
+  return S.students.map((s, i) => (s.scheduled && !s.present) ? i : -1).filter(i => i >= 0);
+}
+
+function renderAsk() {
+  if (pos >= queue.length) return renderDone();
+  const st = S.students[queue[pos]];
+  const holder = $('askAvatar'); holder.innerHTML = '';
+  holder.appendChild(avatar(queue[pos], true));
+  $('kidFirst').textContent = st.first;
+  $('kidLast').textContent = st.last;
+  $('counter').textContent = (pos + 1) + ' de ' + queue.length;
+  $('roundLbl').textContent = round === 1 ? 'Pasando lista' : 'Repaso ' + (round - 1) + ' · los que faltaban';
+  $('bar').style.width = (pos / queue.length * 100) + '%';
+  $('undoBtn').disabled = !history.length;
+  show('vAsk');
+}
+
+function answer(present) {
+  const idx = queue[pos];
+  history.push({ idx, prev: S.students[idx].present, pos, queue, round });
+  save(idx, present);
+  if (navigator.vibrate) navigator.vibrate(15);
+  pos++; renderAsk();
+}
+
+function undo() {
+  const h = history.pop();
+  if (!h) return;
+  queue = h.queue; pos = h.pos; round = h.round;
+  save(h.idx, h.prev);
+  renderAsk();
+}
+
+function renderDone() {
+  const n = toAsk().length;
+  $('doneSub').textContent = n ? 'Faltan ' + n + '. Si dices que no, vuelvo a preguntar solo por ellos.' : 'Están todos ✔';
+  show('vDone');
+}
+
+function anotherRound() {
+  queue = toAsk();
+  if (!queue.length) return showSummary();
+  round++; pos = 0; renderAsk();
+}
+
+function showSummary() {
+  const sched = S.students.map((s, i) => i).filter(i => S.students[i].scheduled);
+  const absent = sched.filter(i => !S.students[i].present);
+  const extraPresent = S.students.filter(s => !s.scheduled && s.present).length;
+  const present = sched.length - absent.length + extraPresent;
+  $('sumBig').textContent = present + ' / ' + sched.length;
+  $('sumSub').textContent = (absent.length ? 'Faltan ' + absent.length : 'Han venido todos 🎉')
+    + (extraPresent ? ' · +' + extraPresent + ' de otro día' : '');
+
+  fillList($('absentList'), absent, 'Ha llegado');
+  $('absentList').classList.toggle('hidden', !absent.length);
+  $('againBtn').classList.toggle('hidden', !absent.length);
+
+  const others = S.students.map((s, i) => i).filter(i => !S.students[i].scheduled);
+  $('othersBox').classList.toggle('hidden', !others.length);
+  $('othersTitle').textContent = 'No les toca hoy (' + others.length + ') · por si viene alguno a recuperar';
+  fillList($('othersList'), others, 'Ha venido', true);
+  show('vSummary');
+}
+
+function fillList(el, idxs, label, toggle) {
+  el.innerHTML = '';
+  idxs.forEach(i => {
+    const s = S.students[i];
+    const row = document.createElement('div'); row.className = 'row';
+    row.appendChild(avatar(i, false));
+    const nm = document.createElement('div'); nm.className = 'nm';
+    nm.textContent = s.first; const sm = document.createElement('small'); sm.textContent = s.last; nm.appendChild(sm);
+    const b = document.createElement('button');
+    b.className = 'pill' + (toggle && s.present ? ' off' : '');
+    b.textContent = toggle && s.present ? '✓ Está' : label;
+    b.onclick = () => { save(i, toggle ? !s.present : true); showSummary(); };
+    row.append(nm, b); el.appendChild(row);
+  });
+}
+
+/** Guarda en la hoja sin bloquear la pantalla; reintenta una vez. */
+function save(idx, present, retry = true) {
+  const s = S.students[idx], sess = S;
+  s.present = present;
+  pending++; sync();
+  server('setAttendance', sess.groupId, sess.sheet, s.row, sess.day.col, present, s.key, sess.day.label)
+    .then(okay)
+    .catch(e => retry && !/ha cambiado/.test(e.message || e)
+      ? save(idx, present, false)
+      : fail('No se guardó a ' + s.first + ': ' + (e.message || e)))
+    .finally(() => { pending--; sync(); });
+}
+window.addEventListener('beforeunload', e => { if (pending) { e.preventDefault(); e.returnValue = ''; } });
+
+// ───────── Fotos ─────────
+const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+/** Círculo con foto (o iniciales) y aro con los colores del cinturón. Tocarlo abre la cámara. */
+function avatar(i, large) {
+  const s = S.students[i];
+  const el = document.createElement('button');
+  el.className = 'avatar'; el.dataset.key = s.key;
+  if (s.belt) el.style.background = 'conic-gradient(' + s.belt.a + ' 0 50%, ' + s.belt.b + ' 0 100%)';
+  el.setAttribute('aria-label', 'Foto de ' + s.first);
+  el.onclick = () => takePhoto(i);
+  paintAvatar(el, s, large);
+  return el;
+}
+
+function paintAvatar(el, s, large) {
+  const url = s.photoUrl;
+  el.innerHTML = '<div class="in"></div>';
+  const inner = el.firstChild;
+  if (url) {
+    const img = document.createElement('img'); img.src = url; img.alt = ''; inner.appendChild(img);
+  } else {
+    const ini = (s.first[0] || '') + (s.last[0] || '');
+    inner.innerHTML = '<span class="ini"></span>' + (large ? '<span class="hint">Toca para hacer foto</span>' : '');
+    inner.firstChild.textContent = ini.toUpperCase();
+  }
+  if (large) el.insertAdjacentHTML('beforeend', '<span class="cam">' + CAM_SVG + '</span>');
+}
+
+function refreshAvatars(key) {
+  document.querySelectorAll('.avatar[data-key="' + key + '"]').forEach(el => {
+    const s = S.students.find(x => x.key === key);
+    if (s) paintAvatar(el, s, !!el.closest('.kid'));
+  });
+}
+
+function takePhoto(i) { photoFor = i; $('cam').value = ''; $('cam').click(); }
+
+$('cam').addEventListener('change', async () => {
+  const file = $('cam').files[0];
+  if (!file || photoFor === null || !S) return;
+  const s = S.students[photoFor];
+  try {
+    const dataUrl = await squareJpeg(file, 400);
+    s.photoUrl = dataUrl; refreshAvatars(s.key);
+    document.querySelectorAll('.avatar[data-key="' + s.key + '"]').forEach(e => e.classList.add('busy'));
+    pending++; sync();
+    const id = await server('savePhoto', s.key, dataUrl);
+    s.photoId = id; cache.set(s.key, { id, url: dataUrl });
+  } catch (e) {
+    fail('No se pudo guardar la foto de ' + s.first + ': ' + (e.message || e));
+  } finally {
+    pending--; sync();
+    document.querySelectorAll('.avatar[data-key="' + s.key + '"]').forEach(e => e.classList.remove('busy'));
+  }
+});
+
+/** Recorta al centro en cuadrado y reduce a size×size (≈30 KB) antes de subir. */
+function squareJpeg(file, size) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => ko(new Error('No se pudo leer la imagen'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+/** Pone las fotos que ya están en caché y descarga en segundo plano las que faltan. */
+function loadPhotos() {
+  const missing = [];
+  S.students.forEach(s => {
+    if (!s.photoId) return;
+    const c = cache.get(s.key);
+    if (c && c.id === s.photoId) s.photoUrl = c.url; else missing.push(s);
+  });
+  const sess = S;
+  for (let k = 0; k < missing.length; k += 6) {
+    const chunk = missing.slice(k, k + 6);
+    server('getPhotos', chunk.map(s => s.photoId)).then(res => {
+      chunk.forEach(s => {
+        const url = res[s.photoId];
+        if (!url) return;
+        s.photoUrl = url; cache.set(s.key, { id: s.photoId, url });
+        if (S === sess) refreshAvatars(s.key);
+      });
+    }).catch(() => {});
+  }
+}
+
+// ───────── Servidor simulado (para probar abriendo Index.html en el navegador) ─────────
+function mockServer() {
+  const d = new Date(), today = d.getDate(), L = 'DLMXJVS'[d.getDay()];
+  const belts = { blanco: { a: '#ffffff', b: '#ffffff' }, amarillo: { a: '#ffff00', b: '#ffff00' },
+    'amarillo naranja': { a: '#ffff00', b: '#ff6d01' }, naranja: { a: '#ff6d01', b: '#ff6d01' } };
+  const kids = [['Ana', 'Pérez Gil', 'L-X-V', 'blanco'], ['Bruno', 'Sanz Ríos', 'SOLO ' + L, 'amarillo'],
+    ['Carla', 'Martín', '', 'amarillo naranja'], ['Darío', 'López Vega', 'XX', ''], ['Elena', 'Gil Mora', L, 'naranja'],
+    ['Hugo', 'Ortega García', '', 'blanco'], ['Nora', 'Prueba', '', '']];
+  const groups = [
+    { name: 'Grupo A', days: [[L, today], ['L', 2], ['X', 4]], kids },
+    { name: 'Grupo B', days: [['M', 3], ['J', 5]], kids: kids.slice(0, 4) },
+    { name: 'Grupo C', days: [[L, today]], kids: kids.slice(2) },
+  ];
+  const marks = {}, photos = {};
+  const label = d0 => d0[0] + ' ' + d0[1];
+  const api = {
+    getGroups: () => groups.map((g, id) => { const t = g.days.find(x => x[1] === today);
+      return { id, name: g.name, month: 'NOVIEMBRE', today: t ? label(t) : null }; }),
+    getDays: id => groups[id].days.map((x, i) => ({ col: 10 + i, label: label(x), day: x[1] })),
+    getSession: (id, col) => {
+      const g = groups[id], i = col ? col - 10 : g.days.findIndex(x => x[1] === today);
+      if (i < 0) return { groupId: id, group: g.name, sheet: 'NOVIEMBRE', day: null };
+      const dd = g.days[i];
+      return { groupId: id, group: g.name, sheet: 'NOVIEMBRE',
+        day: { col: 10 + i, label: label(dd), isToday: dd[1] === today },
+        students: g.kids.map((k, r) => ({ row: r + 2, first: k[0], last: k[1], key: k[0] + '_' + k[1],
+          present: !!marks[id + ':' + (r + 2) + ':' + (10 + i)],
+          scheduled: !k[2] || k[2] === 'XX' ? true : k[2].replace('SOLO ', '').split('-').includes(dd[0]),
+          belt: belts[k[3]] || null, photoId: photos[k[0] + '_' + k[1]] ? 'p:' + k[0] + '_' + k[1] : null })) };
+    },
+    setAttendance: (id, sh, row, col, v) => { marks[id + ':' + row + ':' + col] = v; return true; },
+    savePhoto: (key, url) => { photos[key] = url; return 'p:' + key; },
+    getPhotos: ids => Object.fromEntries(ids.map(x => [x, photos[x.slice(2)] || null])),
+  };
+  return (fn, ...a) => new Promise(ok => setTimeout(() => ok(api[fn](...a)), 200));
+}
+
+init();
+</script>
+</body>
+</html>

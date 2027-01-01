@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cinturón negro de judo con un ✓ verde en el nudo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF141A2E" android:pathData="M14,47L94,47L94,59L14,59Z" />
+    <path android:strokeColor="#FF2A3352" android:strokeWidth="0.8" android:pathData="M14,49.5L94,49.5M14,56.5L94,56.5" />
+    <path android:fillColor="#FF141A2E" android:pathData="M46,60L36,84L45,86L53,63Z" />
+    <path android:fillColor="#FF0E1322" android:pathData="M62,60L72,84L63,86L55,63Z" />
+    <path android:fillColor="#FF1E2640" android:pathData="M43,41L65,41Q69,41 69,45L69,63Q69,67 65,67L43,67Q39,67 39,63L39,45Q39,41 43,41Z" />
+    <path android:strokeColor="#FF00F0A8" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M45.5,54.5L51.5,60.5L63,47.5" />
+</vector>
